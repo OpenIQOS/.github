@@ -1,0 +1,28 @@
+version: 1
+project:
+  name: openiqos-profile
+  languages: []
+orientation:
+  entry_docs: [profile/README.md]
+  required_docs: [profile/README.md]
+  verify_markdown_links: true
+  require_committed_spec: true
+verify:
+  commands:
+    - name: approved-artwork
+      kind: test
+      cmd: shasum -a 256 -c assets.sha256
+    - name: profile-links
+      kind: test
+      cmd: |
+        set -eu
+        for image in openiqos-lockup.png openiqos-lockup-reverse.png; do
+          test -s "assets/$image"
+          grep -Fq "https://raw.githubusercontent.com/OpenIQOS/.github/main/assets/$image" profile/README.md
+        done
+        for repo in Sphere iqos_cli iqos; do
+          grep -Fq "(https://github.com/SIDECHANNEL1/$repo)" profile/README.md
+        done
+        grep -Fq 'not affiliated with Philip Morris International' profile/README.md
+invariants:
+  forbid_secrets: true
